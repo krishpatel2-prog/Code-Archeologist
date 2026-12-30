@@ -7,7 +7,7 @@ from collections import Counter
 
 load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-MODEL_NAME = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
+MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 
 def extract_json(text: str):
@@ -123,6 +123,9 @@ def detect_architecture(
             {"role": "user", "content": prompt},
         ],
         temperature=0.2,
+        max_tokens=1500,
+        reasoning_effort="low",
+        response_format={"type": "json_object"},
     )
 
     content = response.choices[0].message.content

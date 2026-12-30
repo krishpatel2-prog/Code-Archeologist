@@ -18,7 +18,7 @@ from backend.memory.vector_store import query_wiki
 load_dotenv()
 logger = logging.getLogger(__name__)
 client = None
-SYNTHESIS_MODEL = os.getenv("GROQ_SYNTHESIS_MODEL") or os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
+SYNTHESIS_MODEL = os.getenv("GROQ_SYNTHESIS_MODEL") or os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 CONFIG_FILE_NAMES = {
     ".env",
@@ -682,6 +682,8 @@ def _llm_invoke(job_id: str, intent: str, prompt: str) -> str:
     response = _get_client().chat.completions.create(
         model=SYNTHESIS_MODEL,
         temperature=0.1,
+        max_tokens=1200,
+        reasoning_effort="low",
         messages=[
             {"role": "system", "content": "You synthesize codebase evidence into concise architecture answers."},
             {"role": "user", "content": prompt},

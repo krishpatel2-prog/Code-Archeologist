@@ -8,7 +8,7 @@ import re
 load_dotenv()
 
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-MODEL_NAME = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
+MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 def extract_json(text: str):
     match = re.search(r"\{.*\}", text, re.DOTALL)
@@ -46,6 +46,9 @@ Return ONLY valid JSON in this format:
             {"role": "user", "content": prompt},
         ],
         temperature=0.2,
+        max_tokens=600,
+        reasoning_effort="low",
+        response_format={"type": "json_object"},
     )
 
     content = response.choices[0].message.content
