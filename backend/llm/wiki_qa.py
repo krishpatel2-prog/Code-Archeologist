@@ -18,7 +18,7 @@ from backend.memory.vector_store import query_wiki
 load_dotenv()
 logger = logging.getLogger(__name__)
 client = None
-SYNTHESIS_MODEL = os.getenv("GROQ_SYNTHESIS_MODEL", "llama-3.1-8b-instant")
+SYNTHESIS_MODEL = os.getenv("GROQ_SYNTHESIS_MODEL") or os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
 
 CONFIG_FILE_NAMES = {
     ".env",

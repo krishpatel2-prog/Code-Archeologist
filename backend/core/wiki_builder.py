@@ -49,11 +49,11 @@ def build_wiki(state):
     refactor_safe = [
         node for node in graph.nodes
         if graph.in_degree(node) == 0
-    ]
+    ] if graph is not None else []
 
     graph_metrics = {
-        "nodes": len(graph.nodes),
-        "edges": len(graph.edges),
+        "nodes": len(graph.nodes) if graph is not None else 0,
+        "edges": len(graph.edges) if graph is not None else 0,
     }
 
     return {

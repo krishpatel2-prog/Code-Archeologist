@@ -7,6 +7,7 @@ from collections import Counter
 
 load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+MODEL_NAME = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
 
 
 def extract_json(text: str):
@@ -116,7 +117,7 @@ def detect_architecture(
     """
 
     response = client.chat.completions.create(
-        model="llama-3.1-8b-instant",
+        model=MODEL_NAME,
         messages=[
             {"role": "system", "content": "You are a software architecture expert."},
             {"role": "user", "content": prompt},

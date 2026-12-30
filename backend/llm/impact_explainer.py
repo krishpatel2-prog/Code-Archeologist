@@ -1,7 +1,10 @@
 import os
+from dotenv import load_dotenv
 from groq import Groq
 
+load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+MODEL_NAME = os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b")
 
 
 def generate_impact_explanation(
@@ -50,7 +53,7 @@ Format strictly as:
 """
 
     response = client.chat.completions.create(
-        model="llama-3.1-8b-instant",
+        model=MODEL_NAME,
         temperature=0.2,
         messages=[
             {"role": "user", "content": prompt}
