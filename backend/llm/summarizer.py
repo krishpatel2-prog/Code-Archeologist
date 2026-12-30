@@ -1,7 +1,8 @@
 # backend/llm/summarizer.py
 import os
 import json
-from groq import Groq
+import time
+from groq import Groq, RateLimitError
 from dotenv import load_dotenv
 import re
 
@@ -39,17 +40,25 @@ Return ONLY valid JSON in this format:
 }}
 """
 
-    response = client.chat.completions.create(
-        model=MODEL_NAME,
-        messages=[
-            {"role": "system", "content": "You are a precise software architecture analyst."},
-            {"role": "user", "content": prompt},
-        ],
-        temperature=0.2,
-        max_tokens=600,
-        reasoning_effort="low",
-        response_format={"type": "json_object"},
-    )
+    response = None
+    for attempt in range(3):
+        try:
+            response = client.chat.completions.create(
+                model=MODEL_NAME,
+                messages=[
+                    {"role": "system", "content": "You are a precise software architecture analyst."},
+                    {"role": "user", "content": prompt},
+                ],
+                temperature=0.2,
+                max_tokens=600,
+                reasoning_effort="low",
+                response_format={"type": "json_object"},
+            )
+            break
+        except RateLimitError:
+            if attempt == 2:
+                raise
+            time.sleep(2.0 * (attempt + 1))
 
     content = response.choices[0].message.content
 

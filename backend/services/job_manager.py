@@ -5,7 +5,11 @@ from pathlib import Path
 
 import networkx as nx
 
-from backend.core.langgraph_flow import graph
+from backend.core.langgraph_flow import (
+    clear_progress_callback,
+    graph,
+    register_progress_callback,
+)
 from backend.ingestion.repo_loader import load_repo
 
 
@@ -107,16 +111,44 @@ def start_analysis(
             "started_at": time.time(),
             "finished_at": None,
             "repo_name": None,
+            "stage": "Starting analysis",
+            "progress": 5,
+            "files_processed": 0,
+            "total_files": 0,
         }
 
     def run():
         try:
             repo_path, repo_name = load_repo(repo_input)
             final_repo_name = repo_name_override or repo_name
-            result = graph.invoke({
-                "job_id": job_id,
-                "repo_path": repo_path
-            })
+
+            def on_progress(
+                *,
+                stage: str,
+                progress: int,
+                files_processed: int | None = None,
+                total_files: int | None = None,
+            ):
+                with jobs_lock:
+                    job = jobs.get(job_id)
+                    if not job or job.get("status") != "processing":
+                        return
+                    job["stage"] = stage
+                    job["progress"] = progress
+                    job["repo_name"] = job.get("repo_name") or final_repo_name
+                    if files_processed is not None:
+                        job["files_processed"] = files_processed
+                    if total_files is not None:
+                        job["total_files"] = total_files
+
+            register_progress_callback(job_id, on_progress)
+            try:
+                result = graph.invoke({
+                    "job_id": job_id,
+                    "repo_path": repo_path
+                })
+            finally:
+                clear_progress_callback(job_id)
             result["source_repo_path"] = repo_path
             if display_repo_path:
                 result = _rewrite_result_paths(result, repo_path, display_repo_path)
@@ -128,6 +160,8 @@ def start_analysis(
                 if jobs.get(job_id, {}).get("status") == "processing":
                     jobs[job_id]["result"] = result
                     jobs[job_id]["status"] = "completed"
+                    jobs[job_id]["stage"] = "Analysis complete"
+                    jobs[job_id]["progress"] = 100
                     jobs[job_id]["finished_at"] = time.time()
                     jobs[job_id]["repo_name"] = final_repo_name
         except Exception as exc:

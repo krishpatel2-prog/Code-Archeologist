@@ -8,6 +8,10 @@ export interface StatusResponse {
   status: 'pending' | 'running' | 'completed' | 'failed'
   error?: string
   repo_name?: string
+  stage?: string
+  progress?: number
+  files_processed?: number
+  total_files?: number
 }
 
 export type WikiResponse = Record<string, unknown>

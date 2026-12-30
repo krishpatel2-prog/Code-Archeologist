@@ -92,12 +92,11 @@ export function AnalysisProvider({ children }: PropsWithChildren) {
             setRepoName(response.repo_name)
           }
           pollTick.current += 1
-          setProgressFromTick(pollTick.current)
 
           if (response.status === 'completed') {
             setStatus('completed')
-            setStatusMessage('Generating intelligence wiki')
-            setProgress(99)
+            setStatusMessage('Loading intelligence wiki')
+            setProgress(98)
 
             const wikiResponse = await getWiki(nextJobId)
             if (!isActiveJob(nextJobId)) return
@@ -106,7 +105,7 @@ export function AnalysisProvider({ children }: PropsWithChildren) {
             }
             setProgress(100)
             setStatusMessage('Analysis complete')
-            await new Promise((resolve) => setTimeout(resolve, 900))
+            await new Promise((resolve) => setTimeout(resolve, 250))
             if (!isActiveJob(nextJobId)) return
             setWiki(wikiResponse)
             stopPolling()
@@ -121,17 +120,20 @@ export function AnalysisProvider({ children }: PropsWithChildren) {
             return
           }
 
+          if (typeof response.progress === 'number') {
+            const clamped = Math.max(8, Math.min(96, Math.round(response.progress)))
+            setProgress((current) => (clamped > current ? clamped : current))
+            if (response.stage) {
+              setStatusMessage(response.stage)
+            }
+          } else {
+            setProgressFromTick(pollTick.current)
+          }
+
           setStatus(response.status)
-          setProgress((current) =>
-            response.status === 'running' || response.status === 'pending'
-              ? current >= 90
-                ? Math.min(99, current + 1)
-                : current
-              : current,
-          )
           pollTimer.current = setTimeout(() => {
             void poll()
-          }, 2000)
+          }, 1200)
         } catch (err) {
           if (!isActiveJob(nextJobId)) return
           stopPolling()

@@ -91,6 +91,10 @@ def status(job_id: str):
         "started_at": job.get("started_at"),
         "finished_at": job.get("finished_at"),
         "repo_name": job.get("repo_name"),
+        "stage": job.get("stage"),
+        "progress": job.get("progress"),
+        "files_processed": job.get("files_processed"),
+        "total_files": job.get("total_files"),
     }
 
 

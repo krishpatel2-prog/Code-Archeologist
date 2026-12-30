@@ -110,18 +110,30 @@ export async function getAnalysisStatus(jobId: string): Promise<StatusResponse> 
     throw new Error('Invalid status payload.')
   }
 
+  const meta = {
+    repo_name: typeof payload.repo_name === 'string' ? payload.repo_name : undefined,
+    stage: typeof payload.stage === 'string' ? payload.stage : undefined,
+    progress: typeof payload.progress === 'number' ? payload.progress : undefined,
+    files_processed:
+      typeof payload.files_processed === 'number' ? payload.files_processed : undefined,
+    total_files: typeof payload.total_files === 'number' ? payload.total_files : undefined,
+  }
   const normalized = rawStatus.toLowerCase()
   if (normalized === 'processing') {
     return {
       status: 'running',
-      repo_name: typeof payload.repo_name === 'string' ? payload.repo_name : undefined,
+      repo_name: meta.repo_name,
+      stage: meta.stage,
+      progress: meta.progress,
+      files_processed: meta.files_processed,
+      total_files: meta.total_files,
     }
   }
-  if (normalized === 'queued') return { status: 'pending', repo_name: typeof payload.repo_name === 'string' ? payload.repo_name : undefined }
-  if (normalized === 'pending') return { status: 'pending', repo_name: typeof payload.repo_name === 'string' ? payload.repo_name : undefined }
-  if (normalized === 'running') return { status: 'running', repo_name: typeof payload.repo_name === 'string' ? payload.repo_name : undefined }
-  if (normalized === 'completed') return { status: 'completed', repo_name: typeof payload.repo_name === 'string' ? payload.repo_name : undefined }
-  if (normalized === 'failed') return { status: 'failed', error: backendError, repo_name: typeof payload.repo_name === 'string' ? payload.repo_name : undefined }
+  if (normalized === 'queued') return { status: 'pending', ...meta }
+  if (normalized === 'pending') return { status: 'pending', ...meta }
+  if (normalized === 'running') return { status: 'running', ...meta }
+  if (normalized === 'completed') return { status: 'completed', ...meta }
+  if (normalized === 'failed') return { status: 'failed', error: backendError, ...meta }
 
   throw new Error(`Invalid status payload: ${rawStatus}`)
 }
